@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Exercícios de Cálculo de Sub-redes IP</title>
+
+  <!-- MathJax para renderizar LaTeX no navegador -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 20px;
+      background-color: #f5f5f5;
+      color: #222;
+      line-height: 1.6;
+    }
+
+    header {
+      margin-bottom: 30px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ccc;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 1.2em;
+      margin-bottom: 0.6em;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .intro,
+    .formula-section,
+    .exercise {
+      background-color: #ffffff;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .exercise {
+      border-left: 4px solid #0077cc;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .exercise-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    .exercise-ip {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    ol, ul {
+      padding-left: 24px;
+    }
+
+    code {
+      background-color: #eee;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    .highlight {
+      background-color: #e8f4ff;
+      border-left: 3px solid #0077cc;
+      padding: 8px 12px;
+      margin-top: 10px;
+      border-radius: 4px;
+    }
+
+    .summary-list {
+      list-style-type: "➤ ";
+      padding-left: 22px;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Exercícios – Cálculo de Sub-redes IP</h1>
+    <p class="small">
+      Arquivo em HTML para estudo, com contas escritas “à mão” usando notação LaTeX renderizada pelo MathJax.
+    </p>
+  </header>
+
+  <!-- Seção de introdução -->
+  <section class="intro">
+    <h2>1. Introdução</h2>
+    <p>
+      Este documento apresenta a resolução detalhada de exercícios de cálculo de sub-redes
+      IPv4 utilizando notação CIDR. Para cada endereço IP é calculado:
+    </p>
+    <ul>
+      <li><strong>(a)</strong> Quantidade de sub-redes geradas;</li>
+      <li><strong>(b)</strong> Quantidade de hosts por sub-rede;</li>
+      <li><strong>(c)</strong> Endereço de rede e broadcast das sub-redes indicadas.</li>
+    </ul>
+  </section>
+
+  <!-- Seção de fórmulas gerais -->
+  <section class="formula-section">
+    <h2>2. Fórmulas Gerais</h2>
+
+    <h3>2.1. Classes e máscara original</h3>
+    <ul>
+      <li>Classe B &rarr; máscara “clássica”: <code>/16</code></li>
+      <li>Classe C &rarr; máscara “clássica”: <code>/24</code></li>
+    </ul>
+
+    <h3>2.2. Número de sub-redes</h3>
+    <p>
+      Se a rede é da Classe B (por exemplo, IP começando em <code>172.x.x.x</code>) e
+      possui máscara <code>/X</code>, então:
+    </p>
+    <p>
+      \[
+      \text{bits de sub-rede} = X - 16
+      \]
+      \[
+      \text{número de sub-redes} = 2^{(X - 16)}
+      \]
+    </p>
+    <p>Para Classe C (por exemplo, <code>192.168.x.x</code>):</p>
+    <p>
+      \[
+      \text{bits de sub-rede} = X - 24
+      \]
+      \[
+      \text{número de sub-redes} = 2^{(X - 24)}
+      \]
+    </p>
+
+    <h3>2.3. Número de hosts por sub-rede</h3>
+    <p>
+      A quantidade de bits de host é:
+    </p>
+    <p>
+      \[
+      \text{bits de host} = 32 - X
+      \]
+      \[
+      \text{hosts por sub-rede} = 2^{(32 - X)} - 2
+      \]
+    </p>
+    <p>
+      Subtraímos 2 para excluir o endereço de rede e o endereço de broadcast.
+    </p>
+
+    <h3>2.4. Tamanho do bloco (incremento)</h3>
+    <p>
+      O tamanho do bloco (quantidade total de endereços dentro de uma sub-rede) é:
+    </p>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{(32 - X)}
+      \]
+    </p>
+    <p>
+      Esse valor ajuda a identificar o incremento no octeto onde a máscara “quebra”.
+    </p>
+  </section>
+
+  <!-- Exercício 1 -->
+  <section class="exercise" id="ex1">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 1</div>
+      <div class="exercise-ip">IP: 172.16.0.0/20</div>
+    </div>
+    <p>Calcular:</p>
+    <ul>
+      <li>(a) Quantidade de sub-redes</li>
+      <li>(b) Quantidade de hosts por sub-rede</li>
+      <li>(c) Endereço de rede e de broadcast das sub-redes: 4, 8, 13</li>
+    </ul>
+
+    <h3>(a) Quantidade de sub-redes</h3>
+    <p>
+      Classe B &rarr; máscara original <code>/16</code>.
+    </p>
+    <p>
+      \[
+      \text{bits de sub-rede} = 20 - 16 = 4
+      \]
+      \[
+      \text{sub-redes} = 2^{4} = 16
+      \]
+    </p>
+
+    <h3>(b) Quantidade de hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 20 = 12
+      \]
+      \[
+      \text{hosts por sub-rede} = 2^{12} - 2 = 4096 - 2 = 4094
+      \]
+    </p>
+
+    <h3>(c) Endereço de rede e broadcast das sub-redes 4, 8 e 13</h3>
+    <p>
+      Tamanho do bloco:
+      \[
+      \text{tamanho do bloco} = 2^{12} = 4096 \text{ endereços}
+      \]
+      Como
+      \[
+      4096 = 16 \times 256
+      \]
+      o incremento ocorre no 3º octeto, de 16 em 16.
+    </p>
+    <p>
+      Fórmula para o 3º octeto da sub-rede \(n\):
+      \[
+      \text{octeto}_3 = 16 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 4</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 16 \times (4 - 1) = 48
+      \]
+      \[
+      \text{rede}_4 = 172.16.48.0
+      \]
+      \[
+      \text{broadcast}_4 = 172.16.(48 + 15).255 = 172.16.63.255
+      \]
+    </p>
+
+    <h4>Sub-rede 8</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 16 \times (8 - 1) = 112
+      \]
+      \[
+      \text{rede}_8 = 172.16.112.0
+      \]
+      \[
+      \text{broadcast}_8 = 172.16.(112 + 15).255 = 172.16.127.255
+      \]
+    </p>
+
+    <h4>Sub-rede 13</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 16 \times (13 - 1) = 192
+      \]
+      \[
+      \text{rede}_{13} = 172.16.192.0
+      \]
+      \[
+      \text{broadcast}_{13} = 172.16.(192 + 15).255 = 172.16.207.255
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.1</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 16</li>
+        <li>Hosts por sub-rede: 4094</li>
+        <li>#4: 172.16.48.0 – 172.16.63.255</li>
+        <li>#8: 172.16.112.0 – 172.16.127.255</li>
+        <li>#13: 172.16.192.0 – 172.16.207.255</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 2 -->
+  <section class="exercise" id="ex2">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 2</div>
+      <div class="exercise-ip">IP: 172.31.0.0/21</div>
+    </div>
+    <p>Calcular:</p>
+    <ul>
+      <li>(a) Quantidade de sub-redes</li>
+      <li>(b) Quantidade de hosts por sub-rede</li>
+      <li>(c) Endereço de rede e de broadcast das sub-redes: 2, 16, 30</li>
+    </ul>
+
+    <h3>(a) Quantidade de sub-redes</h3>
+    <p>
+      Classe B &rarr; <code>/16</code>.
+      \[
+      \text{bits de sub-rede} = 21 - 16 = 5
+      \]
+      \[
+      \text{sub-redes} = 2^{5} = 32
+      \]
+    </p>
+
+    <h3>(b) Quantidade de hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 21 = 11
+      \]
+      \[
+      \text{hosts} = 2^{11} - 2 = 2048 - 2 = 2046
+      \]
+    </p>
+
+    <h3>(c) Endereço de rede e broadcast das sub-redes 2, 16 e 30</h3>
+    <p>
+      Tamanho do bloco:
+      \[
+      \text{tamanho do bloco} = 2^{11} = 2048
+      \]
+      \[
+      2048 = 8 \times 256
+      \]
+      Incremento no 3º octeto, de 8 em 8:
+      \[
+      \text{octeto}_3 = 8 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 2</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 8 \times (2 - 1) = 8
+      \]
+      \[
+      \text{rede}_2 = 172.31.8.0
+      \]
+      \[
+      \text{broadcast}_2 = 172.31.(8 + 7).255 = 172.31.15.255
+      \]
+    </p>
+
+    <h4>Sub-rede 16</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 8 \times (16 - 1) = 8 \times 15 = 120
+      \]
+      \[
+      \text{rede}_{16} = 172.31.120.0
+      \]
+      \[
+      \text{broadcast}_{16} = 172.31.(120 + 7).255 = 172.31.127.255
+      \]
+    </p>
+
+    <h4>Sub-rede 30</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 8 \times (30 - 1) = 8 \times 29 = 232
+      \]
+      \[
+      \text{rede}_{30} = 172.31.232.0
+      \]
+      \[
+      \text{broadcast}_{30} = 172.31.(232 + 7).255 = 172.31.239.255
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.2</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 32</li>
+        <li>Hosts por sub-rede: 2046</li>
+        <li>#2: 172.31.8.0 – 172.31.15.255</li>
+        <li>#16: 172.31.120.0 – 172.31.127.255</li>
+        <li>#30: 172.31.232.0 – 172.31.239.255</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 3 -->
+  <section class="exercise" id="ex3">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 3</div>
+      <div class="exercise-ip">IP: 172.20.0.0/19</div>
+    </div>
+    <p>Calcular sub-redes, hosts e redes: 1, 4, 6.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 19 - 16 = 3
+      \]
+      \[
+      \text{sub-redes} = 2^{3} = 8
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 19 = 13
+      \]
+      \[
+      \text{hosts} = 2^{13} - 2 = 8192 - 2 = 8190
+      \]
+    </p>
+
+    <h3>(c) Redes 1, 4, 6</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{13} = 8192
+      \]
+      \[
+      8192 = 32 \times 256
+      \]
+      Incremento no 3º octeto, de 32 em 32:
+      \[
+      \text{octeto}_3 = 32 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 1</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 32 \times (1 - 1) = 0
+      \]
+      \[
+      \text{rede}_1 = 172.20.0.0
+      \]
+      \[
+      \text{broadcast}_1 = 172.20.(0 + 31).255 = 172.20.31.255
+      \]
+    </p>
+
+    <h4>Sub-rede 4</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 32 \times (4 - 1) = 96
+      \]
+      \[
+      \text{rede}_4 = 172.20.96.0
+      \]
+      \[
+      \text{broadcast}_4 = 172.20.(96 + 31).255 = 172.20.127.255
+      \]
+    </p>
+
+    <h4>Sub-rede 6</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 32 \times (6 - 1) = 160
+      \]
+      \[
+      \text{rede}_6 = 172.20.160.0
+      \]
+      \[
+      \text{broadcast}_6 = 172.20.(160 + 31).255 = 172.20.191.255
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.3</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 8</li>
+        <li>Hosts por sub-rede: 8190</li>
+        <li>#1: 172.20.0.0 – 172.20.31.255</li>
+        <li>#4: 172.20.96.0 – 172.20.127.255</li>
+        <li>#6: 172.20.160.0 – 172.20.191.255</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 4 -->
+  <section class="exercise" id="ex4">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 4</div>
+      <div class="exercise-ip">IP: 172.18.0.0/22</div>
+    </div>
+    <p>Calcular redes 3, 32, 51.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 22 - 16 = 6
+      \]
+      \[
+      \text{sub-redes} = 2^{6} = 64
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 22 = 10
+      \]
+      \[
+      \text{hosts} = 2^{10} - 2 = 1024 - 2 = 1022
+      \]
+    </p>
+
+    <h3>(c) Redes 3, 32, 51</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{10} = 1024
+      \]
+      \[
+      1024 = 4 \times 256
+      \]
+      Incremento no 3º octeto:
+      \[
+      \text{octeto}_3 = 4 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 3</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 4 \times (3 - 1) = 8
+      \]
+      \[
+      \text{rede}_3 = 172.18.8.0
+      \]
+      \[
+      \text{broadcast}_3 = 172.18.(8 + 3).255 = 172.18.11.255
+      \]
+    </p>
+
+    <h4>Sub-rede 32</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 4 \times (32 - 1) = 124
+      \]
+      \[
+      \text{rede}_{32} = 172.18.124.0
+      \]
+      \[
+      \text{broadcast}_{32} = 172.18.(124 + 3).255 = 172.18.127.255
+      \]
+    </p>
+
+    <h4>Sub-rede 51</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 4 \times (51 - 1) = 200
+      \]
+      \[
+      \text{rede}_{51} = 172.18.200.0
+      \]
+      \[
+      \text{broadcast}_{51} = 172.18.(200 + 3).255 = 172.18.203.255
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.4</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 64</li>
+        <li>Hosts por sub-rede: 1022</li>
+        <li>#3: 172.18.8.0 – 172.18.11.255</li>
+        <li>#32: 172.18.124.0 – 172.18.127.255</li>
+        <li>#51: 172.18.200.0 – 172.18.203.255</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 5 -->
+  <section class="exercise" id="ex5">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 5</div>
+      <div class="exercise-ip">IP: 192.168.10.0/26</div>
+    </div>
+    <p>Redes 1, 2, 3.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      Classe C &rarr; <code>/24</code>.
+      \[
+      \text{bits de sub-rede} = 26 - 24 = 2
+      \]
+      \[
+      \text{sub-redes} = 2^{2} = 4
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 26 = 6
+      \]
+      \[
+      \text{hosts} = 2^{6} - 2 = 64 - 2 = 62
+      \]
+    </p>
+
+    <h3>(c) Redes 1, 2, 3</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{6} = 64
+      \]
+      Incremento no 4º octeto:
+      \[
+      \text{octeto}_4 = 64 \times (n - 1)
+      \]
+      Redes:
+      #1 → .0, #2 → .64, #3 → .128, #4 → .192
+    </p>
+
+    <h4>Sub-rede 1</h4>
+    <p>
+      \[
+      \text{rede}_1 = 192.168.10.0
+      \]
+      \[
+      \text{broadcast}_1 = 192.168.10.63
+      \]
+    </p>
+
+    <h4>Sub-rede 2</h4>
+    <p>
+      \[
+      \text{rede}_2 = 192.168.10.64
+      \]
+      \[
+      \text{broadcast}_2 = 192.168.10.127
+      \]
+    </p>
+
+    <h4>Sub-rede 3</h4>
+    <p>
+      \[
+      \text{rede}_3 = 192.168.10.128
+      \]
+      \[
+      \text{broadcast}_3 = 192.168.10.191
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.5</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 4</li>
+        <li>Hosts por sub-rede: 62</li>
+        <li>#1: 192.168.10.0 – 192.168.10.63</li>
+        <li>#2: 192.168.10.64 – 192.168.10.127</li>
+        <li>#3: 192.168.10.128 – 192.168.10.191</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 6 -->
+  <section class="exercise" id="ex6">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 6</div>
+      <div class="exercise-ip">IP: 192.168.50.0/27</div>
+    </div>
+    <p>Redes 2, 5, 7.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 27 - 24 = 3
+      \]
+      \[
+      \text{sub-redes} = 2^{3} = 8
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 27 = 5
+      \]
+      \[
+      \text{hosts} = 2^{5} - 2 = 32 - 2 = 30
+      \]
+    </p>
+
+    <h3>(c) Redes 2, 5, 7</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{5} = 32
+      \]
+      Incremento no 4º octeto:
+      \[
+      \text{octeto}_4 = 32 \times (n - 1)
+      \]
+      Redes:
+      #1 → .0, #2 → .32, #3 → .64, #4 → .96, #5 → .128, #6 → .160, #7 → .192, #8 → .224
+    </p>
+
+    <h4>Sub-rede 2</h4>
+    <p>
+      \[
+      \text{rede}_2 = 192.168.50.32
+      \]
+      \[
+      \text{broadcast}_2 = 192.168.50.63
+      \]
+    </p>
+
+    <h4>Sub-rede 5</h4>
+    <p>
+      \[
+      \text{rede}_5 = 192.168.50.128
+      \]
+      \[
+      \text{broadcast}_5 = 192.168.50.159
+      \]
+    </p>
+
+    <h4>Sub-rede 7</h4>
+    <p>
+      \[
+      \text{rede}_7 = 192.168.50.192
+      \]
+      \[
+      \text{broadcast}_7 = 192.168.50.223
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.6</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 8</li>
+        <li>Hosts por sub-rede: 30</li>
+        <li>#2: 192.168.50.32 – 192.168.50.63</li>
+        <li>#5: 192.168.50.128 – 192.168.50.159</li>
+        <li>#7: 192.168.50.192 – 192.168.50.223</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 7 -->
+  <section class="exercise" id="ex7">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 7</div>
+      <div class="exercise-ip">IP: 192.168.100.0/28</div>
+    </div>
+    <p>Redes 4, 10, 12.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 28 - 24 = 4
+      \]
+      \[
+      \text{sub-redes} = 2^{4} = 16
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 28 = 4
+      \]
+      \[
+      \text{hosts} = 2^{4} - 2 = 16 - 2 = 14
+      \]
+    </p>
+
+    <h3>(c) Redes 4, 10, 12</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{4} = 16
+      \]
+      Incremento no 4º octeto:
+      \[
+      \text{octeto}_4 = 16 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 4</h4>
+    <p>
+      \[
+      \text{octeto}_4 = 16 \times (4 - 1) = 48
+      \]
+      \[
+      \text{rede}_4 = 192.168.100.48
+      \]
+      \[
+      \text{broadcast}_4 = 192.168.100.(48 + 15) = 192.168.100.63
+      \]
+    </p>
+
+    <h4>Sub-rede 10</h4>
+    <p>
+      \[
+      \text{octeto}_4 = 16 \times (10 - 1) = 144
+      \]
+      \[
+      \text{rede}_{10} = 192.168.100.144
+      \]
+      \[
+      \text{broadcast}_{10} = 192.168.100.(144 + 15) = 192.168.100.159
+      \]
+    </p>
+
+    <h4>Sub-rede 12</h4>
+    <p>
+      \[
+      \text{octeto}_4 = 16 \times (12 - 1) = 176
+      \]
+      \[
+      \text{rede}_{12} = 192.168.100.176
+      \]
+      \[
+      \text{broadcast}_{12} = 192.168.100.(176 + 15) = 192.168.100.191
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.7</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 16</li>
+        <li>Hosts por sub-rede: 14</li>
+        <li>#4: 192.168.100.48 – 192.168.100.63</li>
+        <li>#10: 192.168.100.144 – 192.168.100.159</li>
+        <li>#12: 192.168.100.176 – 192.168.100.191</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 8 -->
+  <section class="exercise" id="ex8">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 8</div>
+      <div class="exercise-ip">IP: 172.25.0.0/23</div>
+    </div>
+    <p>Redes 11, 59, 105.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 23 - 16 = 7
+      \]
+      \[
+      \text{sub-redes} = 2^{7} = 128
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 23 = 9
+      \]
+      \[
+      \text{hosts} = 2^{9} - 2 = 512 - 2 = 510
+      \]
+    </p>
+
+    <h3>(c) Redes 11, 59, 105</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{9} = 512
+      \]
+      \[
+      512 = 2 \times 256
+      \]
+      Incremento no 3º octeto:
+      \[
+      \text{octeto}_3 = 2 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 11</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 2 \times (11 - 1) = 20
+      \]
+      \[
+      \text{rede}_{11} = 172.25.20.0
+      \]
+      \[
+      \text{broadcast}_{11} = 172.25.(20 + 1).255 = 172.25.21.255
+      \]
+    </p>
+
+    <h4>Sub-rede 59</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 2 \times (59 - 1) = 116
+      \]
+      \[
+      \text{rede}_{59} = 172.25.116.0
+      \]
+      \[
+      \text{broadcast}_{59} = 172.25.(116 + 1).255 = 172.25.117.255
+      \]
+    </p>
+
+    <h4>Sub-rede 105</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 2 \times (105 - 1) = 208
+      \]
+      \[
+      \text{rede}_{105} = 172.25.208.0
+      \]
+      \[
+      \text{broadcast}_{105} = 172.25.(208 + 1).255 = 172.25.209.255
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.8</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 128</li>
+        <li>Hosts por sub-rede: 510</li>
+        <li>#11: 172.25.20.0 – 172.25.21.255</li>
+        <li>#59: 172.25.116.0 – 172.25.117.255</li>
+        <li>#105: 172.25.208.0 – 172.25.209.255</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 9 -->
+  <section class="exercise" id="ex9">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 9</div>
+      <div class="exercise-ip">IP: 192.168.200.0/29</div>
+    </div>
+    <p>Redes 6, 9, 12.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 29 - 24 = 5
+      \]
+      \[
+      \text{sub-redes} = 2^{5} = 32
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 29 = 3
+      \]
+      \[
+      \text{hosts} = 2^{3} - 2 = 8 - 2 = 6
+      \]
+    </p>
+
+    <h3>(c) Redes 6, 9, 12</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{3} = 8
+      \]
+      Incremento no 4º octeto:
+      \[
+      \text{octeto}_4 = 8 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 6</h4>
+    <p>
+      \[
+      \text{octeto}_4 = 8 \times (6 - 1) = 40
+      \]
+      \[
+      \text{rede}_{6} = 192.168.200.40
+      \]
+      \[
+      \text{broadcast}_{6} = 192.168.200.(40 + 7) = 192.168.200.47
+      \]
+    </p>
+
+    <h4>Sub-rede 9</h4>
+    <p>
+      \[
+      \text{octeto}_4 = 8 \times (9 - 1) = 64
+      \]
+      \[
+      \text{rede}_{9} = 192.168.200.64
+      \]
+      \[
+      \text{broadcast}_{9} = 192.168.200.(64 + 7) = 192.168.200.71
+      \]
+    </p>
+
+    <h4>Sub-rede 12</h4>
+    <p>
+      \[
+      \text{octeto}_4 = 8 \times (12 - 1) = 88
+      \]
+      \[
+      \text{rede}_{12} = 192.168.200.88
+      \]
+      \[
+      \text{broadcast}_{12} = 192.168.200.(88 + 7) = 192.168.200.95
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.9</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 32</li>
+        <li>Hosts por sub-rede: 6</li>
+        <li>#6: 192.168.200.40 – 192.168.200.47</li>
+        <li>#9: 192.168.200.64 – 192.168.200.71</li>
+        <li>#12: 192.168.200.88 – 192.168.200.95</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Exercício 10 -->
+  <section class="exercise" id="ex10">
+    <div class="exercise-header">
+      <div class="exercise-title">Exercício 10</div>
+      <div class="exercise-ip">IP: 172.19.0.0/18</div>
+    </div>
+    <p>Redes 1, 2, 3.</p>
+
+    <h3>(a) Sub-redes</h3>
+    <p>
+      \[
+      \text{bits de sub-rede} = 18 - 16 = 2
+      \]
+      \[
+      \text{sub-redes} = 2^{2} = 4
+      \]
+    </p>
+
+    <h3>(b) Hosts por sub-rede</h3>
+    <p>
+      \[
+      \text{bits de host} = 32 - 18 = 14
+      \]
+      \[
+      \text{hosts} = 2^{14} - 2 = 16384 - 2 = 16382
+      \]
+    </p>
+
+    <h3>(c) Redes 1, 2, 3</h3>
+    <p>
+      \[
+      \text{tamanho do bloco} = 2^{14} = 16384
+      \]
+      \[
+      16384 = 64 \times 256
+      \]
+      Incremento no 3º octeto:
+      \[
+      \text{octeto}_3 = 64 \times (n - 1)
+      \]
+    </p>
+
+    <h4>Sub-rede 1</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 64 \times (1 - 1) = 0
+      \]
+      \[
+      \text{rede}_1 = 172.19.0.0
+      \]
+      \[
+      \text{broadcast}_1 = 172.19.(0 + 63).255 = 172.19.63.255
+      \]
+    </p>
+
+    <h4>Sub-rede 2</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 64 \times (2 - 1) = 64
+      \]
+      \[
+      \text{rede}_2 = 172.19.64.0
+      \]
+      \[
+      \text{broadcast}_2 = 172.19.(64 + 63).255 = 172.19.127.255
+      \]
+    </p>
+
+    <h4>Sub-rede 3</h4>
+    <p>
+      \[
+      \text{octeto}_3 = 64 \times (3 - 1) = 128
+      \]
+      \[
+      \text{rede}_3 = 172.19.128.0
+      \]
+      \[
+      \text{broadcast}_3 = 172.19.(128 + 63).255 = 172.19.191.255
+      \]
+    </p>
+
+    <div class="highlight">
+      <strong>Resumo Ex.10</strong>
+      <ul class="summary-list">
+        <li>Sub-redes: 4</li>
+        <li>Hosts por sub-rede: 16382</li>
+        <li>#1: 172.19.0.0 – 172.19.63.255</li>
+        <li>#2: 172.19.64.0 – 172.19.127.255</li>
+        <li>#3: 172.19.128.0 – 172.19.191.255</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>
